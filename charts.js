@@ -125,56 +125,49 @@ export function donutChart(parts, { size = 240 } = {}) {
   return `<svg viewBox="0 0 ${size} ${size}" role="img" class="chart donut">${arcs}<text x="${size / 2}" y="${size / 2 - 4}" text-anchor="middle" class="donut-big">68.1%</text><text x="${size / 2}" y="${size / 2 + 18}" text-anchor="middle" class="chart-axis">are 15–64</text></svg>`;
 }
 
-// The cover's archipelago: a field of dots in the rough shape of the great
-// islands — an original abstract drawing, not a traced map. Coordinates are
-// [x, y] on a 100 x 34 grid, west to east: Sumatra runs down the left,
-// Java along the bottom, Kalimantan above Java's east, Sulawesi's K in the
-// middle-east, then Maluku specks and the long body of Papua.
+// The cover's map: the archipelago drawn as island outlines — Sumatra's
+// diagonal, Java's long band, Kalimantan's round mass, Sulawesi's K, the
+// Lesser Sunda chain, Halmahera and Seram in Maluku, and Papua's bird's-head
+// body in the east. Simplified polygons in the islands' true relative
+// positions (an original drawing, not a traced map), with the capital
+// marked. Coordinates are [x, y] on a 120 x 36 grid, west to east.
 export function dotMap() {
-  const dots = [];
-  const blob = (cx, cy, rx, ry, n, seed) => {
-    let s = seed;
-    const rnd = () => {
-      s = (s * 1103515245 + 12345) % 2147483648;
-      return s / 2147483648;
-    };
-    for (let i = 0; i < n; i++) {
-      const a = rnd() * Math.PI * 2;
-      const d = Math.sqrt(rnd());
-      dots.push([cx + Math.cos(a) * rx * d, cy + Math.sin(a) * ry * d]);
-    }
-  };
-  // Sumatra: a diagonal chain of small blobs, NW to SE.
-  blob(6.5, 5.5, 2.0, 1.3, 17, 11);
-  blob(9.5, 8.8, 2.0, 1.3, 17, 23);
-  blob(12.5, 12.1, 2.0, 1.3, 17, 37);
-  blob(15.5, 15.4, 2.0, 1.3, 16, 41);
-  blob(18.5, 18.7, 1.9, 1.2, 14, 53);
-  // Java: a long low band of three dense blobs.
-  blob(25.5, 24.3, 3.9, 0.9, 28, 67);
-  blob(33, 24.6, 3.7, 0.9, 27, 71);
-  blob(40, 24.9, 2.6, 0.85, 17, 73);
-  // Kalimantan: the big island above Java's eastern half.
-  blob(37.5, 11.5, 5.0, 4.3, 92, 83);
-  // Sulawesi: a K — centre blob with four arms.
-  blob(51.5, 13.5, 1.9, 1.7, 22, 97);
-  blob(55, 9.3, 2.2, 0.85, 13, 103);
-  blob(55.5, 17.8, 2.0, 0.85, 13, 109);
-  blob(48.8, 18.8, 1.6, 1.1, 10, 113);
-  // Bali & the Lesser Sundas: a dotted chain east of Java.
-  blob(44.5, 26.3, 1.0, 0.55, 7, 127);
-  blob(48, 26.8, 1.4, 0.55, 9, 131);
-  blob(52.5, 27.2, 1.6, 0.55, 10, 137);
-  // Maluku specks.
-  blob(62.5, 11.5, 1.2, 2.0, 13, 139);
-  blob(65.5, 15.5, 0.9, 1.2, 7, 149);
-  // Papua: the long eastern body with its bird's-head west end.
-  blob(70.5, 9.5, 2.1, 1.6, 17, 151);
-  blob(77.5, 12.5, 4.2, 2.2, 36, 157);
-  blob(82.5, 14.2, 3.4, 1.9, 26, 167);
-  blob(88.5, 16.2, 3.0, 1.6, 20, 173);
-  const circles = dots
-    .map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="0.45"/>`)
-    .join('');
-  return `<svg viewBox="0 0 100 34" class="dotmap" role="img" aria-label="A dotted outline of the Indonesian archipelago">${circles}</svg>`;
+  const islands = [
+    // Sumatra
+    '3.3,1.8 9.5,2.4 11.8,5.8 18.5,9.6 21.3,12.6 24,16.2 27,19 29.5,24.8 28.3,26.6 25,23 20.8,20.6 16,14.8 12,9.6 5,3.4',
+    // Java
+    '28.3,26.6 32,25.4 36.5,26.4 41,26.8 46.8,27.2 51.5,28.6 51,29.8 40,28.8 31.3,28.4',
+    // Madura
+    '45.5,25.9 51,26.1 50.6,27 45.8,26.8',
+    // Kalimantan
+    '38.3,13.2 39.8,9.2 47.5,5.2 55.8,4.2 59,6.4 59.8,11 57,15.6 55.8,20.2 51,19.6 42.5,18.8 40.8,18.8 39,16.2',
+    // Sulawesi — the K
+    '62.5,11.8 67.5,10.6 73.8,11.4 77,10 75,12.2 72,14.2 70,16.6 72.8,18.2 69.5,19.8 67.5,21.4 71.5,24.8 67.3,23.4 65.8,21.5 63.5,24.2 63,19.8 62.3,16.2 64.3,13.8',
+    // Bali, Lombok, Sumbawa, Flores, Timor — the Lesser Sunda chain
+    '49.8,29.2 52.3,29 52.6,29.9 50.2,30.1',
+    '54.6,29.9 57.3,29.8 57.5,30.6 54.8,30.7',
+    '58.6,30.1 62.8,30.3 63,31.1 58.8,31',
+    '64.2,29.9 68.8,30.4 69,31.2 64.4,30.8',
+    '72.5,32.6 76.5,31 82,30.6 82.4,31.8 77,33.6 73,33.8',
+    // Bangka and Belitung, off Sumatra's east coast
+    '30.6,16.6 32.4,17.2 31.8,18.6 30.4,18',
+    '34.2,18.2 35.8,18.6 35.4,19.6 34,19.2',
+    // Halmahera, Seram and Buru — Maluku
+    '84.3,8.6 86.8,9.8 85.6,11.6 87.2,13.4 85.4,13 84,14.6 83.4,11',
+    '86.5,18.6 92.5,18.9 92.7,19.8 86.7,19.5',
+    '80.6,19.2 82.6,19.4 82.4,20.4 80.8,20.3',
+    // Papua — the bird's head and the long body east
+    '92.3,14 95,14.6 96.5,16 102.5,16.8 106.5,16.6 116.8,18.2 117.5,18.2 117.5,26 115,29.4 111.3,28.8 105,21.6 100,20.6 96.5,20.8 95.8,18.8 93,16.8 90.8,15.6',
+  ];
+  const paths = islands.map((pts) => `<polygon points="${pts}"/>`).join('');
+  return `<svg viewBox="0 0 120 36" class="dotmap" role="img" aria-label="An outline map of the Indonesian archipelago">${paths}` +
+    '<circle cx="24.5" cy="11.5" r="0.55"/><circle cx="26.5" cy="12.3" r="0.45"/><circle cx="9.5" cy="13.5" r="0.7"/>' +
+    '<circle class="cap" cx="32" cy="25.4" r="1.05"/>' +
+    '<text class="map-label" x="33.6" y="24.4">Jakarta</text>' +
+    '<text class="map-label" x="4" y="31">SUMATRA</text>' +
+    '<text class="map-label" x="35" y="33.4">JAVA</text>' +
+    '<text class="map-label" x="43" y="3.4">KALIMANTAN</text>' +
+    '<text class="map-label" x="60" y="28.6">SULAWESI</text>' +
+    '<text class="map-label" x="100" y="12.4">PAPUA</text>' +
+    '</svg>';
 }
