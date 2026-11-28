@@ -125,12 +125,13 @@ export function donutChart(parts, { size = 240 } = {}) {
   return `<svg viewBox="0 0 ${size} ${size}" role="img" class="chart donut">${arcs}<text x="${size / 2}" y="${size / 2 - 4}" text-anchor="middle" class="donut-big">68.1%</text><text x="${size / 2}" y="${size / 2 + 18}" text-anchor="middle" class="chart-axis">are 15–64</text></svg>`;
 }
 
-// The cover's map: the archipelago drawn as island outlines — Sumatra's
-// diagonal, Java's long band, Kalimantan's round mass, Sulawesi's K, the
-// Lesser Sunda chain, Halmahera and Seram in Maluku, and Papua's bird's-head
-// body in the east. Simplified polygons in the islands' true relative
-// positions (an original drawing, not a traced map), with the capital
-// marked. Coordinates are [x, y] on a 120 x 36 grid, west to east.
+// The cover's map: the archipelago drawn entirely in dots — each island's
+// outline (the polygons below, in the islands' true relative positions) is
+// filled with a field of points on a staggered grid, so the dots join up
+// into Sumatra's diagonal, Java's long band, Kalimantan's round mass,
+// Sulawesi's K, the Lesser Sunda chain, Maluku's specks and Papua's
+// bird's-head body. An original drawing, not a traced map. The grid runs
+// over a 120 x 36 field, west to east.
 export function dotMap() {
   const islands = [
     // Sumatra
@@ -159,10 +160,39 @@ export function dotMap() {
     // Papua — the bird's head and the long body east
     '92.3,14 95,14.6 96.5,16 102.5,16.8 106.5,16.6 116.8,18.2 117.5,18.2 117.5,26 115,29.4 111.3,28.8 105,21.6 100,20.6 96.5,20.8 95.8,18.8 93,16.8 90.8,15.6',
   ];
-  const paths = islands.map((pts) => `<polygon points="${pts}"/>`).join('');
-  return `<svg viewBox="0 0 120 36" class="dotmap" role="img" aria-label="An outline map of the Indonesian archipelago">${paths}` +
-    '<circle cx="24.5" cy="11.5" r="0.55"/><circle cx="26.5" cy="12.3" r="0.45"/><circle cx="9.5" cy="13.5" r="0.7"/>' +
-    '<circle class="cap" cx="32" cy="25.4" r="1.05"/>' +
+  const inside = (pts, x, y) => {
+    let hit = false;
+    for (let i = 0, j = pts.length - 1; i < pts.length; j = i++) {
+      const [xi, yi] = pts[i];
+      const [xj, yj] = pts[j];
+      if (yi > y !== yj > y && x < ((xj - xi) * (y - yi)) / (yj - yi) + xi) hit = !hit;
+    }
+    return hit;
+  };
+  let seed = 20261128;
+  const rnd = () => {
+    seed = (seed * 1103515245 + 12345) % 2147483648;
+    return seed / 2147483648;
+  };
+  const dots = [];
+  for (const poly of islands) {
+    const pts = poly.split(' ').map((p) => p.split(',').map(Number));
+    const xs = pts.map((p) => p[0]);
+    const ys = pts.map((p) => p[1]);
+    const step = 1.02;
+    let row = 0;
+    for (let gy = Math.min(...ys); gy <= Math.max(...ys); gy += step, row++) {
+      for (let gx = Math.min(...xs) + (row % 2 ? step / 2 : 0); gx <= Math.max(...xs); gx += step) {
+        const x = gx + (rnd() - 0.5) * 0.22;
+        const y = gy + (rnd() - 0.5) * 0.22;
+        if (inside(pts, x, y)) dots.push([x, y]);
+      }
+    }
+  }
+  const circles = dots.map(([x, y]) => `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="0.42"/>`).join('');
+  return `<svg viewBox="0 0 120 36" class="dotmap" role="img" aria-label="The Indonesian archipelago drawn in dots">${circles}` +
+    '<circle cx="24.5" cy="11.5" r="0.5"/><circle cx="26.5" cy="12.3" r="0.42"/><circle cx="9.5" cy="13.5" r="0.6"/>' +
+    '<circle class="cap" cx="32" cy="25.4" r="1.0"/>' +
     '<text class="map-label" x="33.6" y="24.4">Jakarta</text>' +
     '<text class="map-label" x="4" y="31">SUMATRA</text>' +
     '<text class="map-label" x="35" y="33.4">JAVA</text>' +

@@ -39,7 +39,7 @@ export function viewOverview() {
     ${fmtInt(META.islands)} islands and ${META.provinces} provinces. This almanac gathers the figures a
     visitor actually comes for — people, economy, regions and change over time — each with its source and year.</p>
     ${dotMap()}
-    <p class="map-note">The archipelago in outline — Sumatra at the left, Java along the bottom, Kalimantan above it, Sulawesi's K in the middle, the Lesser Sunda chain running east, and Papua's bird's-head body at the right. The red dot is Jakarta.</p>
+    <p class="map-note">The archipelago drawn entirely in dots — each island formed by its own field of points: Sumatra at the left, Java along the bottom, Kalimantan above it, Sulawesi's K in the middle, the Lesser Sunda chain running east, and Papua's bird's-head body at the right. The red dot is Jakarta.</p>
   </section>
   <section class="strip" aria-label="Headline figures">${strip}</section>
   <section class="panel">
